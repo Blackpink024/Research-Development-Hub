@@ -1,22 +1,38 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CRAD Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User management
+  - name: clearance
+    description: Research clearance requests
+  - name: payments
+    description: Payment management
+  - name: advisers
+    description: Adviser management and assignment
+  - name: reviews
+    description: Review and approval management
+  - name: events
+    description: Events and scheduling
+  - name: notifications
+    description: Notification management
+  - name: reports
+    description: Reports and analytics
+  - name: audit
+    description: Audit log management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,559 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Users
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [Admin, Researcher, Adviser, Staff]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /users/{id}:
+    get:
+      operationId: getUserById
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # Clearance Requests
+  /clearance:
+    get:
+      operationId: listClearanceRequests
+      tags: [clearance]
+      summary: List all clearance requests
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pending Payment, Payment Verified, Under Review, Approved, Rejected]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of clearance requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceListResponse"
+    post:
+      operationId: createClearanceRequest
+      tags: [clearance]
+      summary: Submit a new research clearance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClearanceRequest"
+      responses:
+        "201":
+          description: Clearance request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceRequest"
+  /clearance/{id}:
+    get:
+      operationId: getClearanceRequestById
+      tags: [clearance]
+      summary: Get clearance request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Clearance request found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceRequest"
+    put:
+      operationId: updateClearanceRequest
+      tags: [clearance]
+      summary: Update clearance request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateClearanceRequest"
+      responses:
+        "200":
+          description: Clearance request updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceRequest"
+
+  # Payments
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List all payments
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pending, Verified, Failed, Refunded]
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentListResponse"
+    post:
+      operationId: submitPayment
+      tags: [payments]
+      summary: Submit payment for a clearance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "201":
+          description: Payment submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+  /payments/{id}:
+    get:
+      operationId: getPaymentById
+      tags: [payments]
+      summary: Get payment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+  /payments/{id}/verify:
+    post:
+      operationId: verifyPayment
+      tags: [payments]
+      summary: Verify a payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  # Advisers
+  /advisers:
+    get:
+      operationId: listAdvisers
+      tags: [advisers]
+      summary: List all advisers
+      responses:
+        "200":
+          description: List of advisers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdviserListResponse"
+  /advisers/assign:
+    post:
+      operationId: assignAdviser
+      tags: [advisers]
+      summary: Assign an adviser to a clearance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignAdviserRequest"
+      responses:
+        "200":
+          description: Adviser assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceRequest"
+
+  # Reviews
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List all reviews
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pending, Approved, Rejected, Revision Required]
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewListResponse"
+    post:
+      operationId: submitReview
+      tags: [reviews]
+      summary: Submit a review for a clearance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewRequest"
+      responses:
+        "201":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+  /reviews/{id}:
+    get:
+      operationId: getReviewById
+      tags: [reviews]
+      summary: Get review by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Review found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # Events
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List all events
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [Meeting, Seminar, Presentation, Deadline, Conference]
+        - name: upcoming
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventListResponse"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a new event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventRequest"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+  /events/{id}:
+    get:
+      operationId: getEventById
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    put:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventRequest"
+      responses:
+        "200":
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # Notifications
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: read
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationListResponse"
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  # Reports
+  /reports/summary:
+    get:
+      operationId: getReportSummary
+      tags: [reports]
+      summary: Get summary report
+      responses:
+        "200":
+          description: Summary report data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportSummary"
+  /reports/clearance-trends:
+    get:
+      operationId: getClearanceTrends
+      tags: [reports]
+      summary: Get clearance trends over time
+      responses:
+        "200":
+          description: Clearance trend data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrendData"
+
+  # Audit Log
+  /audit:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit logs
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of audit logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogListResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +603,629 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    # User schemas
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [Admin, Researcher, Adviser, Staff]
+        department:
+          type: string
+        status:
+          type: string
+          enum: [Active, Inactive]
+        expertise:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - role
+        - department
+        - status
+        - createdAt
+
+    UserListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [Admin, Researcher, Adviser, Staff]
+        department:
+          type: string
+        expertise:
+          type: string
+          nullable: true
+      required:
+        - name
+        - email
+        - role
+        - department
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [Admin, Researcher, Adviser, Staff]
+        department:
+          type: string
+        status:
+          type: string
+          enum: [Active, Inactive]
+        expertise:
+          type: string
+          nullable: true
+
+    # Clearance schemas
+    ClearanceRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        trackingCode:
+          type: string
+        researcherName:
+          type: string
+        researcherId:
+          type: integer
+        department:
+          type: string
+        researchTopic:
+          type: string
+        description:
+          type: string
+        budget:
+          type: number
+        status:
+          type: string
+          enum: [Pending Payment, Payment Verified, Under Review, Approved, Rejected]
+        adviserId:
+          type: integer
+          nullable: true
+        adviserName:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - trackingCode
+        - researcherName
+        - researcherId
+        - department
+        - researchTopic
+        - description
+        - budget
+        - status
+        - submittedAt
+        - updatedAt
+
+    ClearanceListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClearanceRequest"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateClearanceRequest:
+      type: object
+      properties:
+        researcherName:
+          type: string
+        researcherId:
+          type: integer
+        department:
+          type: string
+        researchTopic:
+          type: string
+        description:
+          type: string
+        budget:
+          type: number
+      required:
+        - researcherName
+        - researcherId
+        - department
+        - researchTopic
+        - description
+        - budget
+
+    UpdateClearanceRequest:
+      type: object
+      properties:
+        researchTopic:
+          type: string
+        description:
+          type: string
+        budget:
+          type: number
+        status:
+          type: string
+          enum: [Pending Payment, Payment Verified, Under Review, Approved, Rejected]
+
+    # Payment schemas
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        clearanceRequestId:
+          type: integer
+        amount:
+          type: number
+        method:
+          type: string
+          enum: [Bank Transfer, Credit Card, GCash, Maya]
+        referenceNumber:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Verified, Failed, Refunded]
+        notes:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+        verifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - clearanceRequestId
+        - amount
+        - method
+        - referenceNumber
+        - status
+        - submittedAt
+
+    PaymentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+        total:
+          type: integer
+      required:
+        - data
+        - total
+
+    CreatePaymentRequest:
+      type: object
+      properties:
+        clearanceRequestId:
+          type: integer
+        amount:
+          type: number
+        method:
+          type: string
+          enum: [Bank Transfer, Credit Card, GCash, Maya]
+        referenceNumber:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - clearanceRequestId
+        - amount
+        - method
+        - referenceNumber
+
+    # Adviser schemas
+    Adviser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        department:
+          type: string
+        expertise:
+          type: string
+        activeAssignments:
+          type: integer
+        status:
+          type: string
+          enum: [Available, Busy, On Leave]
+      required:
+        - id
+        - name
+        - email
+        - department
+        - expertise
+        - activeAssignments
+        - status
+
+    AdviserListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Adviser"
+        total:
+          type: integer
+      required:
+        - data
+        - total
+
+    AssignAdviserRequest:
+      type: object
+      properties:
+        clearanceRequestId:
+          type: integer
+        adviserId:
+          type: integer
+      required:
+        - clearanceRequestId
+        - adviserId
+
+    # Review schemas
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        clearanceRequestId:
+          type: integer
+        adviserId:
+          type: integer
+        adviserName:
+          type: string
+        feedback:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected, Revision Required]
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clearanceRequestId
+        - adviserId
+        - adviserName
+        - feedback
+        - status
+        - createdAt
+
+    ReviewListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        total:
+          type: integer
+      required:
+        - data
+        - total
+
+    CreateReviewRequest:
+      type: object
+      properties:
+        clearanceRequestId:
+          type: integer
+        adviserId:
+          type: integer
+        feedback:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected, Revision Required]
+      required:
+        - clearanceRequestId
+        - adviserId
+        - feedback
+        - status
+
+    # Event schemas
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [Meeting, Seminar, Presentation, Deadline, Conference]
+        location:
+          type: string
+        date:
+          type: string
+          format: date-time
+        clearanceRequestId:
+          type: integer
+          nullable: true
+        organizerId:
+          type: integer
+        status:
+          type: string
+          enum: [Scheduled, Ongoing, Completed, Cancelled]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - type
+        - location
+        - date
+        - organizerId
+        - status
+        - createdAt
+
+    EventListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+        total:
+          type: integer
+      required:
+        - data
+        - total
+
+    CreateEventRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [Meeting, Seminar, Presentation, Deadline, Conference]
+        location:
+          type: string
+        date:
+          type: string
+          format: date-time
+        clearanceRequestId:
+          type: integer
+          nullable: true
+        organizerId:
+          type: integer
+      required:
+        - title
+        - description
+        - type
+        - location
+        - date
+        - organizerId
+
+    # Notification schemas
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [clearance, payment, adviser, review, event, system]
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - title
+        - message
+        - type
+        - read
+        - createdAt
+
+    NotificationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        total:
+          type: integer
+        unread:
+          type: integer
+      required:
+        - data
+        - total
+        - unread
+
+    # Report schemas
+    ReportSummary:
+      type: object
+      properties:
+        totalRequests:
+          type: integer
+        pendingPayment:
+          type: integer
+        underReview:
+          type: integer
+        approved:
+          type: integer
+        rejected:
+          type: integer
+        totalPaymentsCollected:
+          type: number
+        approvalRate:
+          type: number
+        averageReviewDays:
+          type: number
+        activeAdvisers:
+          type: integer
+        upcomingEvents:
+          type: integer
+      required:
+        - totalRequests
+        - pendingPayment
+        - underReview
+        - approved
+        - rejected
+        - totalPaymentsCollected
+        - approvalRate
+        - averageReviewDays
+        - activeAdvisers
+        - upcomingEvents
+
+    TrendData:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        submitted:
+          type: array
+          items:
+            type: integer
+        approved:
+          type: array
+          items:
+            type: integer
+        rejected:
+          type: array
+          items:
+            type: integer
+      required:
+        - labels
+        - submitted
+        - approved
+        - rejected
+
+    # Audit log schemas
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        action:
+          type: string
+        module:
+          type: string
+        details:
+          type: string
+        ipAddress:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - userName
+        - action
+        - module
+        - details
+        - createdAt
+
+    AuditLogListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLog"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit

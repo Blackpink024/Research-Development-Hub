@@ -1,0 +1,7 @@
+packages:
+  "recharts": "Dashboard analytics charts and data visualization"
+  "date-fns": "Human-readable date formatting"
+  "framer-motion": "Page transitions and micro-interactions"
+  "@hookform/resolvers": "Zod validation for forms"
+  "zod": "Schema validation"
+  "react-hook-form": "Form state management"
